@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE BACKROOMS</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="ui-layer">
+
+        <!-- ============ MAIN MENU ============ -->
+        <div id="main-menu" class="screen">
+            <div class="menu-bg" aria-hidden="true">
+                <div class="tunnel">
+                    <div class="plane back"></div>
+                    <div class="plane ceiling"></div>
+                    <div class="plane floor"></div>
+                    <div class="plane wall-l"></div>
+                    <div class="plane wall-r"></div>
+                    <div class="plane door-dark"></div>
+                    <div class="plane lamp l1"></div>
+                    <div class="plane lamp l2"></div>
+                    <div class="plane lamp l3"></div>
+                    <div class="plane lamp l4"></div>
+                    <div class="silhouette"></div>
+                </div>
+                <div class="fog fog-a"></div>
+                <div class="fog fog-b"></div>
+                <div class="flicker-wash"></div>
+            </div>
+            <div class="grain"></div>
+            <div class="vignette-heavy"></div>
+
+            <div class="menu-content">
+                <h1 class="title" data-text="THE BACKROOMS">THE BACKROOMS</h1>
+                <p class="subtitle">Somewhere you were never meant to be.</p>
+                <nav class="menu-list">
+                    <button id="btn-play" type="button"><span>New Game</span></button>
+                    <button id="btn-continue" type="button" class="hidden"><span>Continue</span></button>
+                    <button id="btn-settings" type="button"><span>Settings</span></button>
+                    <button id="btn-controls" type="button"><span>How to Play</span></button>
+                </nav>
+                <p id="photo-status" class="photo-status">Enemy photo: checking…</p>
+            </div>
+            <div class="menu-foot">headphones recommended</div>
+        </div>
+
+        <!-- ============ DIFFICULTY SELECT ============ -->
+        <div id="difficulty-screen" class="screen panel-screen hidden">
+            <div class="grain"></div>
+            <div class="vignette-heavy"></div>
+            <div class="panel wide">
+                <h2>CHOOSE YOUR DESCENT</h2>
+                <p class="panel-note">The corridor is the same. What hunts you, and what lights your way, is not.</p>
+                <div id="difficulty-cards" class="diff-grid" role="radiogroup" aria-label="Difficulty"></div>
+                <p class="diff-chosen-line">Selected <strong id="diff-chosen">Level 1</strong></p>
+                <nav class="menu-list row diff-actions">
+                    <button id="btn-diff-begin" type="button"><span>Begin</span></button>
+                    <button id="btn-diff-back" type="button"><span>Back</span></button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- ============ SETTINGS ============ -->
+        <div id="settings-screen" class="screen panel-screen hidden">
+            <div class="grain"></div>
+            <div class="panel">
+                <h2>SETTINGS</h2>
+                <p class="panel-note">Optional: provide your own audio (MP3, WAV or OGG). Anything left empty uses the generated horror audio.</p>
+
+                <div class="master-row">
+                    <span>Master volume</span>
+                    <input type="range" id="vol-master" min="0" max="100" value="90">
+                </div>
+
+                <div id="audio-rows"></div>
+
+                <div class="aud-row">
+                    <div class="aud-head"><span class="aud-name">Enemy photo</span></div>
+                    <div class="aud-ctrl">
+                        <label class="file-btn">Choose image<input type="file" id="enemy-upload" accept="image/*"></label>
+                    </div>
+                    <div class="aud-status">Used only if kanye.jpg isn't found automatically.</div>
+                </div>
+
+                <button id="btn-settings-back" type="button" class="back-btn"><span>Back</span></button>
+            </div>
+        </div>
+
+        <!-- ============ HOW TO PLAY ============ -->
+        <div id="controls-screen" class="screen panel-screen hidden">
+            <div class="grain"></div>
+            <div class="panel narrow">
+                <h2>HOW TO PLAY</h2>
+                <div class="controls-list">
+                    <p><strong>W A S D</strong><span>Move</span></p>
+                    <p><strong>Mouse</strong><span>Look around</span></p>
+                    <p><strong>Shift</strong><span>Sprint (uses stamina)</span></p>
+                    <p><strong>Space</strong><span>Jump</span></p>
+                    <p><strong>F</strong><span>Flashlight</span></p>
+                    <p><strong>Batteries</strong><span>Level 3 &amp; Hardcore: walk over one to recharge</span></p>
+                    <p><strong>Esc</strong><span>Pause</span></p>
+                    <p><strong>`</strong><span>Debug info</span></p>
+                </div>
+                <p class="objective-note">Find the glowing red exit door. Listen. Do not be found.</p>
+                <button id="btn-back" type="button" class="back-btn"><span>Back</span></button>
+            </div>
+        </div>
+
+        <!-- ============ HUD ============ -->
+        <div id="hud" class="hidden">
+            <div id="vignette"></div>
+            <div id="danger-overlay"></div>
+            <div class="grain grain-hud"></div>
+            <div id="debug-info" class="hidden"></div>
+            <div class="hud-top">
+                <span id="time-display">00:00</span>
+                <span id="difficulty-display">Level 1</span>
+            </div>
+            <div id="crosshair"></div>
+            <div class="hud-bottom">
+                <div class="bar-container">
+                    <div class="bar-label">STAMINA</div>
+                    <div class="bar-bg"><div id="stamina-bar" class="bar-fill stamina-high"></div></div>
+                </div>
+                <div class="bar-container" id="battery-container">
+                    <div class="bar-label">BATTERY <span id="battery-percent">100%</span></div>
+                    <div class="bar-bg"><div id="battery-bar" class="bar-fill stamina-high"></div></div>
+                </div>
+                <div class="flashlight-hint">FLASHLIGHT <span id="flashlight-status">ON</span> <em>[F]</em></div>
+            </div>
+        </div>
+
+        <!-- Catch effects (flash / fade to black) -->
+        <div id="catch-fx" class="hidden"></div>
+
+        <!-- ============ PAUSE ============ -->
+        <div id="pause-menu" class="screen hidden">
+            <div class="grain"></div>
+            <h2>PAUSED</h2>
+            <nav class="menu-list">
+                <button id="btn-resume" type="button"><span>Resume</span></button>
+                <button id="btn-restart-pause" type="button"><span>Restart</span></button>
+                <button id="btn-main-menu" type="button"><span>Main Menu</span></button>
+            </nav>
+        </div>
+
+        <!-- ============ GAME OVER ============ -->
+        <div id="game-over" class="screen hidden">
+            <div class="go-face" id="go-face"></div>
+            <div class="go-static"></div>
+            <div class="grain"></div>
+            <div class="vignette-heavy"></div>
+            <div class="end-content">
+                <h1 class="found-title" data-text="YOU HAVE BEEN FOUND">YOU HAVE BEEN FOUND</h1>
+                <p class="stat-line">TIME SURVIVED <span id="go-time">00:00</span></p>
+                <p class="diff-line">Difficulty <strong id="go-diff">Level 1</strong></p>
+                <nav class="menu-list row">
+                    <button id="btn-restart-go" type="button"><span>Restart</span></button>
+                    <button id="btn-menu-go" type="button"><span>Main Menu</span></button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- ============ VICTORY ============ -->
+        <div id="victory" class="screen hidden">
+            <div class="vic-light"></div>
+            <div class="vic-rays"></div>
+            <div class="vic-dust"></div>
+            <div class="grain grain-soft"></div>
+            <div class="end-content">
+                <h1 class="escaped-title">YOU ESCAPED</h1>
+                <p class="stat-line dark">ESCAPE TIME <span id="vic-time">00:00</span></p>
+                <p class="diff-line dark">Difficulty <strong id="vic-diff">Level 1</strong></p>
+                <nav class="menu-list row light">
+                    <button id="btn-restart-vic" type="button"><span>Restart</span></button>
+                    <button id="btn-menu-vic" type="button"><span>Main Menu</span></button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- ============ OPENING CUTSCENE ============ -->
+        <div id="cutscene" class="hidden" aria-hidden="true">
+            <canvas id="cut-canvas"></canvas>
+            <div class="cut-scan"></div>
+            <div class="vignette-heavy"></div>
+            <div id="cut-rec" class="cut-osd"><span class="rec-dot">&#9679;</span> REC</div>
+            <div id="cut-stamp" class="cut-osd"></div>
+            <div id="cut-title">SURVIVE.</div>
+            <div id="cut-hint" class="hidden">Click anywhere to enable sound</div>
+            <div id="cut-fade"></div>
+            <button id="btn-cut-skip" type="button" aria-label="Skip intro"><span>Skip &#8250;&#8250;</span></button>
+        </div>
+
+        <!-- shown briefly if the browser refused automatic mouse capture after the cutscene -->
+        <div id="lock-hint" class="hidden">Click to look around</div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
